@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landmark Explorer</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .app-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        /* Simple transition for view switching */
+        .view {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .hidden-view {
+            display: none;
+            opacity: 0;
+        }
+        .visible-view {
+            display: flex;
+            opacity: 1;
+        }
+        /* Custom modal backdrop */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div id="app-container" class="app-container w-full min-h-screen overflow-y-auto no-scrollbar">
+
+        <!-- Hidden file input for photo uploads -->
+        <input type="file" id="photo-upload-input" class="hidden" accept="image/*">
+
+        <!-- Loading Indicator -->
+        <div id="loading-indicator" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-white"></div>
+        </div>
+        
+        <!-- Custom Toast Notification -->
+        <div id="toast-notification" class="fixed top-5 right-5 bg-red-500 text-white py-2 px-4 rounded-lg shadow-lg transform translate-x-[120%] transition-transform duration-300 z-50">
+            <p id="toast-message">Error message</p>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- WELCOME PAGE -->
+        <!-- =================================================================== -->
+        <div id="welcome-page" class="view visible-view min-h-screen flex-col items-center justify-center p-4 text-center">
+            <i class="fas fa-compass text-6xl text-blue-600 mb-6"></i>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Landmark Explorer</h1>
+            <p class="text-lg text-gray-600 mb-8">Gamify your travels. Discover the world.</p>
+            <div class="space-y-4 w-full max-w-xs">
+                <button id="welcome-login-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition duration-300">Login</button>
+                <button id="welcome-signup-btn" class="w-full bg-white text-blue-600 font-bold py-3 px-4 rounded-lg shadow-md border border-blue-600 hover:bg-gray-100 transition duration-300">Sign Up</button>
+            </div>
+            <div class="mt-6 text-gray-500">
+                <p>Or continue with</p>
+                <div class="flex justify-center space-x-4 mt-4">
+                    <button id="google-signin-btn-welcome" class="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-100 transition"><i class="fab fa-google text-xl text-red-500"></i></button>
+                    <button id="apple-signin-btn-welcome" class="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-100 transition"><i class="fab fa-apple text-xl text-black"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- LOGIN PAGE -->
+        <!-- =================================================================== -->
+        <div id="login-page" class="view hidden-view min-h-screen flex-col items-center justify-center p-4">
+            <button class="absolute top-5 left-5 text-gray-600 hover:text-gray-800 back-btn"><i class="fas fa-arrow-left text-2xl"></i></button>
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Login to your Account</h2>
+            <div class="w-full max-w-sm bg-white p-8 rounded-xl shadow-lg">
+                <div class="mb-4">
+                    <label for="login-email" class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input type="email" id="login-email" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="you@example.com">
+                </div>
+                <div class="mb-6">
+                    <label for="login-password" class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 mb-3 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="******************">
+                        <i id="toggle-login-password" class="fas fa-eye absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-gray-400" style="margin-top: -0.375rem;"></i>
+                    </div>
+                </div>
+                <button id="login-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition duration-300">Login</button>
+                <p class="text-center mt-4"><a href="#" id="forgot-password-link" class="font-bold text-sm text-blue-500 hover:text-blue-800">Forgot Password?</a></p>
+            </div>
+        </div>
+        
+        <!-- =================================================================== -->
+        <!-- SIGNUP PAGE -->
+        <!-- =================================================================== -->
+        <div id="signup-page" class="view hidden-view min-h-screen flex-col items-center justify-center p-4">
+            <button class="absolute top-5 left-5 text-gray-600 hover:text-gray-800 back-btn"><i class="fas fa-arrow-left text-2xl"></i></button>
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Create an Account</h2>
+            <div class="w-full max-w-sm bg-white p-8 rounded-xl shadow-lg">
+                 <div class="mb-4">
+                    <label for="signup-username" class="block text-gray-700 text-sm font-bold mb-2">Username</label>
+                    <input type="text" id="signup-username" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="yourusername">
+                </div>
+                <div class="mb-4">
+                    <label for="signup-email" class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input type="email" id="signup-email" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="you@example.com">
+                </div>
+                <div class="mb-6">
+                    <label for="signup-password" class="block text-gray-700 text-sm font-bold mb-2">Password</label>
+                    <div class="relative">
+                        <input type="password" id="signup-password" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 mb-3 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="******************">
+                        <i id="toggle-signup-password" class="fas fa-eye absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-gray-400" style="margin-top: -0.375rem;"></i>
+                    </div>
+                </div>
+                <button id="signup-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition duration-300">Sign Up</button>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- EDIT PROFILE PAGE -->
+        <!-- =================================================================== -->
+        <div id="edit-profile-page" class="view hidden-view min-h-screen flex-col items-center justify-center p-4">
+            <button class="absolute top-5 left-5 text-gray-600 hover:text-gray-800 back-btn-from-edit"><i class="fas fa-arrow-left text-2xl"></i></button>
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Edit Your Profile</h2>
+            <div class="w-full max-w-sm bg-white p-8 rounded-xl shadow-lg">
+                <div class="mb-4">
+                    <label for="edit-username" class="block text-gray-700 text-sm font-bold mb-2">Username</label>
+                    <input type="text" id="edit-username" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button id="save-profile-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition">Save Changes</button>
+            </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- MAIN APP VIEW -->
+        <!-- =================================================================== -->
+        <div id="main-app-view" class="view hidden-view min-h-screen w-full flex-col">
+            <!-- Header -->
+            <header class="w-full p-4 flex justify-between items-center bg-white/30 backdrop-blur-sm sticky top-0 z-10">
+                <button class="text-gray-600 hover:text-gray-800 back-btn invisible">
+                    <i class="fas fa-arrow-left text-2xl"></i>
+                </button>
+                <h2 id="view-title" class="text-xl font-bold text-gray-800">Dashboard</h2>
+                <button id="settings-btn" class="text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-cog text-2xl"></i>
+                </button>
+            </header>
+
+            <!-- Main Content Area -->
+            <main id="main-content" class="flex-grow p-4">
+                
+                <!-- Dashboard View -->
+                <div id="dashboard-content" class="w-full">
+                    <!-- User Profile Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg mb-6">
+                        <div class="flex items-center space-x-4">
+                            <img id="user-avatar" src="https://placehold.co/64x64/E2E8F0/4A5568?text=U" class="w-16 h-16 rounded-full border-2 border-blue-500">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 id="user-greeting" class="text-2xl font-bold text-gray-800">Hello, User!</h3>
+                                    <span id="pro-badge" class="hidden bg-yellow-400 text-white text-xs font-bold px-2 py-1 rounded-full">PRO</span>
+                                </div>
+                                <p id="user-level" class="text-md text-gray-500">Level 1 Explorer</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-sm font-medium text-gray-600">XP</span>
+                                <span id="xp-text" class="text-sm font-medium text-gray-600">0 / 100</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div id="xp-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-white p-4 rounded-xl shadow-lg text-center">
+                            <i class="fas fa-trophy text-yellow-500 text-2xl mb-2"></i>
+                            <p class="text-2xl font-bold text-gray-800" id="missions-completed-stat">0</p>
+                            <p class="text-sm text-gray-500">Missions Done</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-lg text-center">
+                            <i class="fas fa-globe-americas text-green-500 text-2xl mb-2"></i>
+                            <p class="text-2xl font-bold text-gray-800" id="countries-visited-stat">0</p>
+                            <p class="text-sm text-gray-500">Countries Visited</p>
+                        </div>
+                    </div>
+
+                    <!-- Call to Action -->
+                    <div class="bg-blue-600 text-white p-6 rounded-xl shadow-lg text-center mb-6">
+                        <h4 class="text-xl font-bold mb-2">Ready for an Adventure?</h4>
+                        <p class="mb-4">Explore landmarks around the world and earn XP!</p>
+                        <button id="explore-missions-btn" class="bg-white text-blue-600 font-bold py-2 px-6 rounded-full shadow-md hover:bg-gray-100 transition">Explore Missions</button>
+                    </div>
+
+                    <!-- Rewards Button -->
+                     <div class="text-center">
+                        <button id="rewards-btn" class="w-full bg-yellow-500 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-yellow-600 transition">
+                            <i class="fas fa-gem mr-2"></i> View Rewards
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Country List View -->
+                <div id="country-list-view" class="hidden w-full">
+                    <div id="country-list-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <!-- Country cards will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Mission List View -->
+                <div id="mission-list-view" class="hidden w-full">
+                    <div id="mission-list-container" class="space-y-4">
+                        <!-- Mission cards will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Rewards View -->
+                <div id="rewards-view" class="hidden w-full">
+                    <div id="rewards-container" class="space-y-4">
+                        <!-- Reward cards will be injected here -->
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- MODALS -->
+        <!-- =================================================================== -->
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="fixed inset-0 z-30 items-center justify-center hidden modal-backdrop">
+            <div class="bg-white w-full max-w-xs p-6 rounded-xl shadow-lg m-4">
+                <h3 class="text-xl font-bold text-center mb-4">Settings</h3>
+                <div class="space-y-3">
+                    <button id="edit-profile-btn" class="w-full bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 transition">Edit Profile</button>
+                    <button id="logout-btn" class="w-full bg-gray-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-600 transition">Logout</button>
+                    <button id="delete-profile-btn" class="w-full bg-red-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-600 transition">Delete Profile</button>
+                    <button id="close-settings-modal" class="w-full mt-4 bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition">Close</button>
+                </div>
+                <p class="text-center text-gray-400 text-xs mt-4">V 0.0.1</p>
+            </div>
+        </div>
+        
+        <!-- Go Pro Modal -->
+        <div id="go-pro-modal" class="fixed inset-0 z-30 items-center justify-center hidden modal-backdrop">
+            <div class="bg-white w-full max-w-sm p-8 rounded-xl shadow-lg m-4 text-center">
+                <i class="fas fa-rocket text-4xl text-yellow-500 mb-4"></i>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Go Pro!</h3>
+                <p class="text-gray-600 mb-6">Unlock all missions and get exclusive rewards by upgrading to a Pro account.</p>
+                <button id="upgrade-pro-btn" class="w-full bg-yellow-500 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-yellow-600 transition">Upgrade Now</button>
+                <button id="close-go-pro-modal" class="w-full mt-4 bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition">Maybe Later</button>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div id="delete-confirm-modal" class="fixed inset-0 z-40 items-center justify-center hidden modal-backdrop">
+            <div class="bg-white w-full max-w-sm p-8 rounded-xl shadow-lg m-4 text-center">
+                <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4"></i>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Are you sure?</h3>
+                <p class="text-gray-600 mb-6">This action is irreversible. All your data and progress will be permanently deleted.</p>
+                <button id="confirm-delete-btn" class="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-red-700 transition">Confirm Delete</button>
+                <button id="cancel-delete-btn" class="w-full mt-4 bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Photo Viewer Modal -->
+        <div id="photo-viewer-modal" class="fixed inset-0 z-40 items-center justify-center hidden modal-backdrop p-4">
+            <div class="bg-white w-full max-w-lg p-4 rounded-xl shadow-lg relative">
+                <button id="close-photo-viewer" class="absolute -top-2 -right-2 w-8 h-8 bg-white rounded-full text-red-500 text-xl">&times;</button>
+                <img id="viewer-image" src="" class="w-full h-auto rounded-lg max-h-[80vh]">
+            </div>
+        </div>
+
+        <!-- Forgot Password Modal -->
+        <div id="forgot-password-modal" class="fixed inset-0 z-30 items-center justify-center hidden modal-backdrop">
+            <div class="bg-white w-full max-w-sm p-8 rounded-xl shadow-lg m-4">
+                <h3 class="text-xl font-bold text-center mb-4">Reset Password</h3>
+                <p class="text-gray-600 text-center mb-4">Enter your email and we'll send you a link to reset your password.</p>
+                <div class="mb-4">
+                    <label for="reset-email" class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                    <input type="email" id="reset-email" class="shadow appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="you@example.com">
+                </div>
+                <button id="send-reset-link-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition">Send Reset Link</button>
+                <button id="close-forgot-password-modal" class="w-full mt-4 bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 transition">Cancel</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            onAuthStateChanged,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signInWithPopup,
+            GoogleAuthProvider,
+            OAuthProvider, // For Apple
+            signOut,
+            sendPasswordResetEmail,
+            signInAnonymously,
+            signInWithCustomToken,
+            deleteUser
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            getDoc, 
+            setDoc, 
+            onSnapshot,
+            updateDoc,
+            deleteDoc,
+            arrayUnion,
+            arrayRemove
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { 
+            getStorage, 
+            ref, 
+            uploadBytes, 
+            getDownloadURL 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        // ===================================================================
+        // CONFIGURATION & INITIALIZATION
+        // ===================================================================
+        
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'landmark-explorer-app';
+        const firebaseConfig = {
+            apiKey: "AIzaSyBCVElzUQ8ZJifHxmtp1mq00p71DfVwD24",
+            authDomain: "world-explorer-ed01d.firebaseapp.com",
+            projectId: "world-explorer-ed01d",
+            storageBucket: "world-explorer-ed01d.appspot.com",
+            messagingSenderId: "859295541411",
+            appId: "1:859295541411:web:daf186f51dc8276b9fb716",
+            measurementId: "G-14HB3B84VC"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        // ===================================================================
+        // GLOBAL STATE & CONSTANTS
+        // ===================================================================
+        
+        let state = {
+            currentUser: null,
+            userData: {
+                username: 'User',
+                xp: 0,
+                level: 1,
+                missionsCompleted: [], // Now an array of objects: { id, photoURL, completedAt }
+                activeMissions: {}, // Object: { missionId: startTime }
+                isProUser: false,
+            },
+            unsubscribe: null,
+            missionPhotoTarget: null, // Stores missionId for photo upload
+        };
+
+        const viewHistory = [];
+        let inactivityTimer;
+        const FREE_MISSION_LIMIT = 4;
+        
+        const missions = {
+            "France": [
+                { id: "fr-eiffel", name: "Eiffel Tower", xp: 100, lat: 48.8584, lon: 2.2945 },
+                { id: "fr-louvre", name: "Louvre Museum", xp: 150, lat: 48.8606, lon: 2.3376 },
+            ],
+            "USA": [
+                { id: "us-liberty", name: "Statue of Liberty", xp: 120, lat: 40.6892, lon: -74.0445 },
+                { id: "us-gate", name: "Golden Gate Bridge", xp: 130, lat: 37.8199, lon: -122.4783 },
+            ],
+            "Japan": [
+                { id: "jp-fuji", name: "Mount Fuji", xp: 250, lat: 35.3606, lon: 138.7274 },
+                { id: "jp-skytree", name: "Tokyo Skytree", xp: 110, lat: 35.7101, lon: 139.8107 },
+            ],
+            "Egypt": [
+                { id: "eg-pyramids", name: "Pyramids of Giza", xp: 200, lat: 29.9792, lon: 31.1342 },
+            ],
+            "Trinidad and Tobago": [
+                { id: "tt-maracas", name: "Maracas Bay", xp: 90, lat: 10.7565, lon: -61.4307 },
+                { id: "tt-caroni", name: "Caroni Bird Sanctuary", xp: 120, lat: 10.5986, lon: -61.4645 },
+                { id: "tt-asawright", name: "Asa Wright Nature Centre", xp: 130, lat: 10.7025, lon: -61.2917 },
+                { id: "tt-savannah", name: "Queen's Park Savannah", xp: 80, lat: 10.6684, lon: -61.5169 },
+                { id: "tt-pitchlake", name: "Pitch Lake", xp: 120, lat: 10.2323, lon: -61.6245 },
+                { id: "tt-temple", name: "Temple in the Sea", xp: 110, lat: 10.5167, lon: -61.5333 },
+                { id: "tt-fortgeorge", name: "Fort George", xp: 100, lat: 10.6865, lon: -61.5452 },
+                { id: "tt-mtstbenedict", name: "Mount St. Benedict Monastery", xp: 110, lat: 10.6558, lon: -61.3958 },
+                { id: "tt-lascuevas", name: "Las Cuevas Beach", xp: 90, lat: 10.7667, lon: -61.4667 },
+                { id: "tt-yerette", name: "Yerettê", xp: 130, lat: 10.7167, lon: -61.4167 },
+                { id: "tt-pigeonpoint", name: "Pigeon Point Heritage Park", xp: 90, lat: 11.1667, lon: -60.8333 },
+                { id: "tt-buccooreef", name: "Buccoo Reef & Nylon Pool", xp: 140, lat: 11.1833, lon: -60.8167 },
+                { id: "tt-englishmans", name: "Englishman's Bay", xp: 100, lat: 11.2950, lon: -60.6761 },
+                { id: "tt-argyle", name: "Argyle Waterfall", xp: 130, lat: 11.2667, lon: -60.5667 },
+                { id: "tt-mainridge", name: "Main Ridge Forest Reserve", xp: 120, lat: 11.2500, lon: -60.6667 },
+                { id: "tt-fortkinggeorge", name: "Fort King George", xp: 100, lat: 11.1833, lon: -60.7167 },
+                { id: "tt-castara", name: "Castara Bay", xp: 90, lat: 11.2833, lon: -60.6833 },
+                { id: "tt-piratesbay", name: "Pirate's Bay", xp: 110, lat: 11.3167, lon: -60.5500 },
+                { id: "tt-littletobago", name: "Little Tobago Island", xp: 140, lat: 11.3000, lon: -60.5000 },
+                { id: "tt-storebay", name: "Store Bay", xp: 80, lat: 11.1500, lon: -60.8333 },
+            ],
+            "Jamaica": [
+                { id: "jm-dunns", name: "Dunn's River Falls", xp: 140, lat: 18.4167, lon: -77.1333 },
+                { id: "jm-bobmarley", name: "Bob Marley Museum", xp: 90, lat: 18.0096, lon: -76.7750 },
+            ],
+            "Barbados": [
+                { id: "bb-harrisons", name: "Harrison's Cave", xp: 130, lat: 13.1856, lon: -59.5786 },
+            ],
+        };
+
+        const rewards = [
+            { id: 'first-mission', title: 'First Steps', description: 'Complete your first mission.', icon: 'fa-shoe-prints', condition: (userData) => userData.missionsCompleted.length >= 1 },
+            { id: 'explorer', title: 'Explorer', description: 'Complete 3 missions.', icon: 'fa-map-signs', condition: (userData) => userData.missionsCompleted.length >= 3 },
+            { id: 'globetrotter', title: 'Globetrotter', description: 'Visit 3 different countries.', icon: 'fa-globe-americas', condition: (userData) => new Set(userData.missionsCompleted.map(m => m.id.split('-')[0])).size >= 3 },
+            { id: 'caribbean-cool', title: 'Caribbean Cool', description: 'Complete a mission in the Caribbean.', icon: 'fa-umbrella-beach', condition: (userData) => userData.missionsCompleted.some(m => ['tt', 'jm', 'bb'].includes(m.id.split('-')[0])) },
+            { id: 'level-5', title: 'Level Up!', description: 'Reach Level 5.', icon: 'fa-star', condition: (userData) => userData.level >= 5 },
+        ];
+
+        // ===================================================================
+        // UI ELEMENT SELECTORS
+        // ===================================================================
+        
+        const elements = {
+            loadingIndicator: document.getElementById('loading-indicator'),
+            toast: document.getElementById('toast-notification'),
+            toastMessage: document.getElementById('toast-message'),
+            photoUploadInput: document.getElementById('photo-upload-input'),
+            views: {
+                welcome: document.getElementById('welcome-page'),
+                login: document.getElementById('login-page'),
+                signup: document.getElementById('signup-page'),
+                mainApp: document.getElementById('main-app-view'),
+                editProfile: document.getElementById('edit-profile-page'),
+            },
+            auth: {
+                loginPassword: document.getElementById('login-password'),
+                signupPassword: document.getElementById('signup-password'),
+                toggleLoginPw: document.getElementById('toggle-login-password'),
+                toggleSignupPw: document.getElementById('toggle-signup-password'),
+            },
+            mainApp: {
+                header: document.querySelector('#main-app-view header'),
+                backBtn: document.querySelector('#main-app-view .back-btn'),
+                viewTitle: document.getElementById('view-title'),
+                content: document.getElementById('main-content'),
+                dashboard: document.getElementById('dashboard-content'),
+                countryList: document.getElementById('country-list-view'),
+                missionList: document.getElementById('mission-list-view'),
+                rewardsView: document.getElementById('rewards-view'),
+            },
+            userProfile: {
+                greeting: document.getElementById('user-greeting'),
+                level: document.getElementById('user-level'),
+                xpBar: document.getElementById('xp-bar'),
+                xpText: document.getElementById('xp-text'),
+                missionsCompleted: document.getElementById('missions-completed-stat'),
+                countriesVisited: document.getElementById('countries-visited-stat'),
+                proBadge: document.getElementById('pro-badge'),
+            },
+            modals: {
+                settings: document.getElementById('settings-modal'),
+                forgotPassword: document.getElementById('forgot-password-modal'),
+                goPro: document.getElementById('go-pro-modal'),
+                deleteConfirm: document.getElementById('delete-confirm-modal'),
+                photoViewer: document.getElementById('photo-viewer-modal'),
+            }
+        };
+
+        // ===================================================================
+        // HELPER & UI FUNCTIONS
+        // ===================================================================
+        
+        const showLoading = (show) => {
+            elements.loadingIndicator.classList.toggle('hidden', !show);
+        };
+        
+        const showToast = (message, isError = true) => {
+            elements.toastMessage.textContent = message;
+            elements.toast.classList.toggle('bg-red-500', isError);
+            elements.toast.classList.toggle('bg-green-500', !isError);
+            elements.toast.classList.remove('translate-x-[120%]');
+            setTimeout(() => {
+                elements.toast.classList.add('translate-x-[120%]');
+            }, 3000);
+        };
+
+        const showView = (viewId, addToHistory = true) => {
+            const currentView = document.querySelector('.visible-view');
+            if (currentView && addToHistory) {
+                viewHistory.push(currentView.id);
+            }
+
+            Object.values(elements.views).forEach(view => {
+                view.classList.remove('visible-view');
+                view.classList.add('hidden-view');
+            });
+            const newView = document.getElementById(viewId);
+            if (newView) {
+                newView.classList.remove('hidden-view');
+                newView.classList.add('visible-view');
+            }
+        };
+
+        const goBack = () => {
+            if (viewHistory.length > 0) {
+                const previousViewId = viewHistory.pop();
+                showView(previousViewId, false); // Don't add to history again
+            }
+        };
+
+        const resetUI = () => {
+            state.userData = { username: 'User', xp: 0, level: 1, missionsCompleted: [], activeMissions: {}, isProUser: false };
+            updateDashboardUI();
+            showView('welcome-page');
+            viewHistory.length = 0;
+        };
+        
+        const updateDashboardUI = () => {
+            const { username, xp, level, missionsCompleted, isProUser } = state.userData;
+            elements.userProfile.greeting.textContent = `Hello, ${username}!`;
+            elements.userProfile.level.textContent = `Level ${level} Explorer`;
+            elements.userProfile.missionsCompleted.textContent = missionsCompleted.length;
+            elements.userProfile.proBadge.classList.toggle('hidden', !isProUser);
+            
+            const visitedCountries = new Set(missionsCompleted.map(m => m.id.split('-')[0]));
+            elements.userProfile.countriesVisited.textContent = visitedCountries.size;
+
+            updateXpBar();
+        };
+
+        const updateXpBar = () => {
+            const { xp, level } = state.userData;
+            const xpForNextLevel = 100 * Math.pow(1.5, level - 1);
+            const percentage = Math.min((xp / xpForNextLevel) * 100, 100);
+            
+            elements.userProfile.xpBar.style.width = `${percentage}%`;
+            elements.userProfile.xpText.textContent = `${Math.floor(xp)} / ${Math.floor(xpForNextLevel)} XP`;
+        };
+        
+        const togglePasswordVisibility = (input, icon) => {
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            icon.classList.toggle('fa-eye', !isPassword);
+            icon.classList.toggle('fa-eye-slash', isPassword);
+        };
+
+        const showPhotoModal = (photoURL) => {
+            document.getElementById('viewer-image').src = photoURL;
+            elements.modals.photoViewer.classList.remove('hidden');
+            elements.modals.photoViewer.classList.add('flex');
+        };
+
+        // ===================================================================
+        // GAME LOGIC & MISSION FLOW
+        // ===================================================================
+
+        const addXp = async (amount) => {
+            const newXp = state.userData.xp + amount;
+            let newLevel = state.userData.level;
+            let xpForNextLevel = 100 * Math.pow(1.5, newLevel - 1);
+            
+            let tempXp = newXp;
+            while (tempXp >= xpForNextLevel) {
+                tempXp -= xpForNextLevel;
+                newLevel++;
+                showToast(`Congratulations! You've reached Level ${newLevel}!`, false);
+                xpForNextLevel = 100 * Math.pow(1.5, newLevel - 1);
+            }
+            
+            state.userData.xp = newXp;
+            state.userData.level = newLevel;
+            updateXpBar();
+        };
+
+        const renderCountryList = () => {
+            const container = document.getElementById('country-list-container');
+            container.innerHTML = '';
+            const countryNames = Object.keys(missions);
+
+            countryNames.forEach(country => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-4 rounded-xl shadow-lg cursor-pointer hover:shadow-xl hover:-translate-y-1 transition-all';
+                card.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800">${country}</h3>
+                    <p class="text-gray-500">${missions[country].length} missions available</p>
+                `;
+                card.onclick = () => showMissionListView(country);
+                container.appendChild(card);
+            });
+
+            elements.mainApp.dashboard.style.display = 'none';
+            elements.mainApp.countryList.style.display = 'block';
+            elements.mainApp.missionList.style.display = 'none';
+            elements.mainApp.rewardsView.style.display = 'none';
+            elements.mainApp.viewTitle.textContent = 'Select a Country';
+            elements.mainApp.backBtn.classList.remove('invisible');
+        };
+
+        const showMissionListView = (country) => {
+            const container = document.getElementById('mission-list-container');
+            container.innerHTML = '';
+            const countryMissions = missions[country];
+            const { missionsCompleted, activeMissions, isProUser } = state.userData;
+
+            countryMissions.forEach((mission, index) => {
+                const completedMission = missionsCompleted.find(m => m.id === mission.id);
+                const isActive = activeMissions && activeMissions[mission.id];
+                const isLocked = !isProUser && index >= FREE_MISSION_LIMIT;
+
+                const card = document.createElement('div');
+                card.className = `bg-white p-4 rounded-xl shadow-lg flex items-center justify-between transition-all ${completedMission ? 'opacity-50' : ''} ${isLocked ? 'opacity-60' : ''}`;
+                
+                let buttonHtml = '';
+                if (completedMission) {
+                    buttonHtml = `<button data-photo-url="${completedMission.photoURL}" class="view-photo-btn bg-purple-500 text-white font-bold py-2 px-4 rounded-lg"><i class="fas fa-camera"></i> View Photo</button>`;
+                } else if (isActive) {
+                    buttonHtml = `<button data-mission-id="${mission.id}" class="upload-photo-btn bg-green-500 text-white font-bold py-2 px-4 rounded-lg"><i class="fas fa-upload"></i> Complete & Upload</button>`;
+                } else if (isLocked) {
+                    buttonHtml = `<button class="go-pro-btn bg-yellow-500 text-white font-bold py-2 px-4 rounded-lg"><i class="fas fa-lock mr-2"></i>Go Pro</button>`;
+                } else {
+                    buttonHtml = `<button data-mission-id="${mission.id}" class="start-mission-btn bg-blue-600 text-white font-bold py-2 px-4 rounded-lg"><i class="fas fa-play"></i> Start</button>`;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <h4 class="text-lg font-bold text-gray-800">${mission.name}</h4>
+                        <p class="text-sm text-blue-500">${mission.xp} XP</p>
+                    </div>
+                    ${buttonHtml}
+                `;
+                container.appendChild(card);
+            });
+            
+            elements.mainApp.countryList.style.display = 'none';
+            elements.mainApp.missionList.style.display = 'block';
+            elements.mainApp.rewardsView.style.display = 'none';
+            elements.mainApp.viewTitle.textContent = `${country} Missions`;
+            
+            // Add event listeners to new buttons
+            document.querySelectorAll('.start-mission-btn').forEach(btn => btn.onclick = () => startMission(btn.dataset.missionId));
+            document.querySelectorAll('.upload-photo-btn').forEach(btn => btn.onclick = () => triggerPhotoUpload(btn.dataset.missionId));
+            document.querySelectorAll('.view-photo-btn').forEach(btn => btn.onclick = () => showPhotoModal(btn.dataset.photoUrl));
+            document.querySelectorAll('.go-pro-btn').forEach(btn => {
+                btn.onclick = () => {
+                    elements.modals.goPro.classList.remove('hidden');
+                    elements.modals.goPro.classList.add('flex');
+                };
+            });
+        };
+        
+        const showDashboardView = () => {
+            elements.mainApp.dashboard.style.display = 'block';
+            elements.mainApp.countryList.style.display = 'none';
+            elements.mainApp.missionList.style.display = 'none';
+            elements.mainApp.rewardsView.style.display = 'none';
+            elements.mainApp.viewTitle.textContent = 'Dashboard';
+            elements.mainApp.backBtn.classList.add('invisible');
+        };
+
+        const renderRewardsPage = () => {
+            const container = document.getElementById('rewards-container');
+            container.innerHTML = '';
+
+            rewards.forEach(reward => {
+                const isUnlocked = reward.condition(state.userData);
+                const card = document.createElement('div');
+                card.className = `bg-white p-4 rounded-xl shadow-lg flex items-center space-x-4 transition-all ${isUnlocked ? 'border-2 border-yellow-400' : 'opacity-60'}`;
+                card.innerHTML = `
+                    <div class="w-16 h-16 rounded-full flex items-center justify-center ${isUnlocked ? 'bg-yellow-400' : 'bg-gray-300'}">
+                        <i class="fas ${reward.icon} text-3xl ${isUnlocked ? 'text-white' : 'text-gray-500'}"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-gray-800">${reward.title}</h4>
+                        <p class="text-sm text-gray-600">${reward.description}</p>
+                    </div>
+                    <div class="ml-auto">
+                        ${isUnlocked ? '<i class="fas fa-lock-open text-green-500 text-2xl"></i>' : '<i class="fas fa-lock text-gray-400 text-2xl"></i>'}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            elements.mainApp.dashboard.style.display = 'none';
+            elements.mainApp.countryList.style.display = 'none';
+            elements.mainApp.missionList.style.display = 'none';
+            elements.mainApp.rewardsView.style.display = 'block';
+            elements.mainApp.viewTitle.textContent = 'Your Rewards';
+            elements.mainApp.backBtn.classList.remove('invisible');
+        };
+
+        const showEditProfileView = () => {
+            document.getElementById('edit-username').value = state.userData.username;
+            showView('edit-profile-page');
+            elements.modals.settings.classList.add('hidden');
+            elements.modals.settings.classList.remove('flex');
+        };
+
+        const getDistance = (lat1, lon1, lat2, lon2) => {
+            const R = 6371e3; // metres
+            const φ1 = lat1 * Math.PI/180;
+            const φ2 = lat2 * Math.PI/180;
+            const Δφ = (lat2-lat1) * Math.PI/180;
+            const Δλ = (lon2-lon1) * Math.PI/180;
+
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                      Math.cos(φ1) * Math.cos(φ2) *
+                      Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+            return R * c; // in metres
+        };
+
+        const startMission = (missionId) => {
+            showLoading(true);
+            const mission = Object.values(missions).flat().find(m => m.id === missionId);
+            if (!mission) {
+                showToast('Mission not found.');
+                showLoading(false);
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const { latitude, longitude } = position.coords;
+                    const countryCode = mission.id.split('-')[0];
+                    const countryMissions = Object.values(missions).flat().filter(m => m.id.startsWith(countryCode));
+                    
+                    const isInCountry = countryMissions.some(m => getDistance(latitude, longitude, m.lat, m.lon) <= 500000);
+
+                    if (isInCountry) {
+                        state.userData.activeMissions[missionId] = Date.now();
+                        await saveUserData();
+                        showToast('Mission started! Now go to the landmark.', false);
+                        const countryName = Object.keys(missions).find(c => missions[c].some(m => m.id === missionId));
+                        showMissionListView(countryName);
+                    } else {
+                        showToast('You must be in the correct country to start this mission.');
+                    }
+                    showLoading(false);
+                },
+                (error) => {
+                    showToast('Could not get your location. Please enable location services.');
+                    showLoading(false);
+                }
+            );
+        };
+        
+        const triggerPhotoUpload = (missionId) => {
+            state.missionPhotoTarget = missionId;
+            elements.photoUploadInput.click();
+        };
+
+        const handlePhotoUpload = async (event) => {
+            const file = event.target.files[0];
+            const missionId = state.missionPhotoTarget;
+            if (!file || !missionId) return;
+
+            showLoading(true);
+            const mission = Object.values(missions).flat().find(m => m.id === missionId);
+
+            try {
+                const storageRef = ref(storage, `users/${state.currentUser.uid}/missions/${missionId}_${Date.now()}.jpg`);
+                await uploadBytes(storageRef, file);
+                const photoURL = await getDownloadURL(storageRef);
+
+                const completedMissionData = {
+                    id: missionId,
+                    photoURL: photoURL,
+                    completedAt: Date.now()
+                };
+                delete state.userData.activeMissions[missionId];
+                state.userData.missionsCompleted.push(completedMissionData);
+                await addXp(mission.xp);
+                await saveUserData();
+                
+                showToast(`Mission "${mission.name}" completed! +${mission.xp} XP`, false);
+                const countryName = Object.keys(missions).find(c => missions[c].some(m => m.id === missionId));
+                showMissionListView(countryName);
+
+            } catch (error) {
+                console.error("Photo upload failed:", error);
+                showToast("Photo upload failed. Please try again.");
+            } finally {
+                state.missionPhotoTarget = null;
+                elements.photoUploadInput.value = '';
+                showLoading(false);
+            }
+        };
+
+        // ===================================================================
+        // FIREBASE AUTHENTICATION & USER MANAGEMENT
+        // ===================================================================
+        
+        const signupUser = async () => {
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const username = document.getElementById('signup-username').value;
+
+            if (!email || !password || !username) {
+                showToast('Please fill in all fields.');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                
+                state.userData.username = username;
+                await setDoc(doc(db, `/artifacts/${appId}/users/${user.uid}/profile/data`), state.userData);
+            } catch (error) {
+                showToast(error.message);
+            } finally {
+                showLoading(false);
+            }
+        };
+
+        const loginUser = async () => {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                showToast('Please enter email and password.');
+                return;
+            }
+            
+            showLoading(true);
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                showToast(error.message);
+            } finally {
+                showLoading(false);
+            }
+        };
+        
+        const signInWithProvider = async (providerType) => {
+            showLoading(true);
+            const provider = providerType === 'google' 
+                ? new GoogleAuthProvider() 
+                : new OAuthProvider('apple.com');
+            
+            try {
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                
+                const userDocRef = doc(db, `/artifacts/${appId}/users/${user.uid}/profile/data`);
+                const userDoc = await getDoc(userDocRef);
+                if (!userDoc.exists()) {
+                    const newUserData = {
+                        username: user.displayName || 'Explorer',
+                        xp: 0,
+                        level: 1,
+                        missionsCompleted: [],
+                        activeMissions: {},
+                        isProUser: false,
+                    };
+                    await setDoc(userDocRef, newUserData);
+                }
+            } catch (error) {
+                showToast(error.message);
+            } finally {
+                showLoading(false);
+            }
+        };
+        
+        const logoutUser = async () => {
+            showLoading(true);
+            try {
+                await signOut(auth);
+            } catch (error) {
+                showToast(error.message);
+            } finally {
+                showLoading(false);
+                elements.modals.settings.classList.add('hidden');
+                elements.modals.settings.classList.remove('flex');
+            }
+        };
+
+        const forgotPassword = async () => {
+            const email = document.getElementById('reset-email').value;
+            if (!email) {
+                showToast('Please enter your email address.');
+                return;
+            }
+            showLoading(true);
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showToast('Password reset email sent! Check your inbox.', false);
+                elements.modals.forgotPassword.classList.add('hidden');
+                elements.modals.forgotPassword.classList.remove('flex');
+            } catch (error) {
+                showToast(error.message);
+            } finally {
+                showLoading(false);
+            }
+        };
+
+        const updateUserProfile = async () => {
+            const newUsername = document.getElementById('edit-username').value;
+            if (!newUsername.trim()) {
+                showToast('Username cannot be empty.');
+                return;
+            }
+            showLoading(true);
+            state.userData.username = newUsername;
+            await saveUserData();
+            showLoading(false);
+            showToast('Profile updated successfully!', false);
+            showView('main-app-view');
+        };
+
+        const deleteUserAccount = async () => {
+            showLoading(true);
+            const user = auth.currentUser;
+            const userId = user.uid;
+
+            try {
+                const userDocRef = doc(db, `/artifacts/${appId}/users/${userId}/profile/data`);
+                await deleteDoc(userDocRef);
+                await deleteUser(user);
+                showToast('Your account has been deleted.', false);
+            } catch (error) {
+                console.error("Error deleting account:", error);
+                showToast('Error deleting account. You may need to sign in again to complete this action.');
+            } finally {
+                elements.modals.deleteConfirm.classList.add('hidden');
+                elements.modals.deleteConfirm.classList.remove('flex');
+                showLoading(false);
+            }
+        };
+
+        // ===================================================================
+        // FIREBASE FIRESTORE
+        // ===================================================================
+
+        const setupFirestoreListener = (userId) => {
+            if (state.unsubscribe) state.unsubscribe();
+            
+            const userDocRef = doc(db, `/artifacts/${appId}/users/${userId}/profile/data`);
+            state.unsubscribe = onSnapshot(userDocRef, (doc) => {
+                if (doc.exists()) {
+                    state.userData = doc.data();
+                    if (!state.userData.missionsCompleted) state.userData.missionsCompleted = [];
+                    if (!state.userData.activeMissions) state.userData.activeMissions = {};
+                    updateDashboardUI();
+                } else {
+                    console.log("No such document! Creating one.");
+                    const initialData = { username: state.currentUser.displayName || 'User', xp: 0, level: 1, missionsCompleted: [], activeMissions: {}, isProUser: false };
+                    setDoc(userDocRef, initialData);
+                    state.userData = initialData;
+                }
+            }, (error) => {
+                console.error("Firestore listener error: ", error);
+                showToast("Error fetching your data.");
+            });
+        };
+        
+        const saveUserData = async () => {
+            if (state.currentUser) {
+                const userDocRef = doc(db, `/artifacts/${appId}/users/${state.currentUser.uid}/profile/data`);
+                try {
+                    await setDoc(userDocRef, state.userData);
+                } catch (error) {
+                    console.error("Error saving user data: ", error);
+                    showToast("Could not save your progress.");
+                }
+            }
+        };
+
+        // ===================================================================
+        // INACTIVITY LOGOUT
+        // ===================================================================
+
+        const resetInactivityTimer = () => {
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+                if (state.currentUser) {
+                    showToast('You have been logged out due to inactivity.', false);
+                    logoutUser();
+                }
+            }, 15 * 60 * 1000); // 15 minutes
+        };
+
+        // ===================================================================
+        // EVENT LISTENERS
+        // ===================================================================
+        
+        const setupEventListeners = () => {
+            // Photo upload
+            elements.photoUploadInput.addEventListener('change', handlePhotoUpload);
+
+            // Welcome Page
+            document.getElementById('welcome-login-btn').onclick = () => showView('login-page');
+            document.getElementById('welcome-signup-btn').onclick = () => showView('signup-page');
+            document.getElementById('google-signin-btn-welcome').onclick = () => signInWithProvider('google');
+            document.getElementById('apple-signin-btn-welcome').onclick = () => signInWithProvider('apple');
+
+            // Back buttons
+            document.querySelectorAll('.back-btn').forEach(btn => btn.onclick = showDashboardView);
+            document.querySelector('.back-btn-from-edit').onclick = () => showView('main-app-view');
+            
+            // Auth Pages
+            document.getElementById('login-btn').onclick = loginUser;
+            document.getElementById('signup-btn').onclick = signupUser;
+            
+            elements.auth.loginPassword.addEventListener('keyup', (e) => { if (e.key === 'Enter') loginUser(); });
+            elements.auth.signupPassword.addEventListener('keyup', (e) => { if (e.key === 'Enter') signupUser(); });
+
+            elements.auth.toggleLoginPw.onclick = () => togglePasswordVisibility(elements.auth.loginPassword, elements.auth.toggleLoginPw);
+            elements.auth.toggleSignupPw.onclick = () => togglePasswordVisibility(elements.auth.signupPassword, elements.auth.toggleSignupPw);
+
+            document.getElementById('forgot-password-link').onclick = (e) => {
+                e.preventDefault();
+                elements.modals.forgotPassword.classList.remove('hidden');
+                elements.modals.forgotPassword.classList.add('flex');
+            };
+
+            // Main App
+            document.getElementById('settings-btn').onclick = () => {
+                elements.modals.settings.classList.remove('hidden');
+                elements.modals.settings.classList.add('flex');
+            };
+            document.getElementById('explore-missions-btn').onclick = renderCountryList;
+            document.getElementById('rewards-btn').onclick = renderRewardsPage;
+            document.getElementById('save-profile-btn').onclick = updateUserProfile;
+
+            // Modals
+            document.getElementById('logout-btn').onclick = logoutUser;
+            document.getElementById('edit-profile-btn').onclick = showEditProfileView;
+            document.getElementById('delete-profile-btn').onclick = () => {
+                elements.modals.settings.classList.add('hidden');
+                elements.modals.settings.classList.remove('flex');
+                elements.modals.deleteConfirm.classList.remove('hidden');
+                elements.modals.deleteConfirm.classList.add('flex');
+            };
+            document.getElementById('confirm-delete-btn').onclick = deleteUserAccount;
+            document.getElementById('cancel-delete-btn').onclick = () => {
+                elements.modals.deleteConfirm.classList.add('hidden');
+                elements.modals.deleteConfirm.classList.remove('flex');
+            };
+            document.getElementById('close-settings-modal').onclick = () => {
+                elements.modals.settings.classList.add('hidden');
+                elements.modals.settings.classList.remove('flex');
+            };
+            document.getElementById('send-reset-link-btn').onclick = forgotPassword;
+            document.getElementById('close-forgot-password-modal').onclick = () => {
+                elements.modals.forgotPassword.classList.add('hidden');
+                elements.modals.forgotPassword.classList.remove('flex');
+            };
+            document.getElementById('close-go-pro-modal').onclick = () => {
+                elements.modals.goPro.classList.add('hidden');
+                elements.modals.goPro.classList.remove('flex');
+            };
+            document.getElementById('upgrade-pro-btn').onclick = () => {
+                showToast('Pro feature coming soon!', false);
+                elements.modals.goPro.classList.add('hidden');
+                elements.modals.goPro.classList.remove('flex');
+            };
+            document.getElementById('close-photo-viewer').onclick = () => {
+                elements.modals.photoViewer.classList.add('hidden');
+                elements.modals.photoViewer.classList.remove('flex');
+            };
+            
+            // Inactivity listeners
+            window.onload = resetInactivityTimer;
+            document.onmousemove = resetInactivityTimer;
+            document.onkeypress = resetInactivityTimer;
+            document.ontouchstart = resetInactivityTimer;
+        };
+
+        // ===================================================================
+        // APP INITIALIZATION
+        // ===================================================================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            showLoading(true);
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    state.currentUser = user;
+                    setupFirestoreListener(user.uid);
+                    showView('main-app-view', false);
+                    resetInactivityTimer();
+                } else {
+                    state.currentUser = null;
+                    if (state.unsubscribe) state.unsubscribe();
+                    clearTimeout(inactivityTimer);
+                    resetUI();
+                }
+                showLoading(false);
+            });
+            
+            if (!auth.currentUser) {
+                showLoading(false);
+            }
+        });
+
+    </script>
+</body>
+</html>
